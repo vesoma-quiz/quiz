@@ -476,7 +476,7 @@ document.addEventListener('keydown', e => {
   if (K === 'y') right();
   else if (K === 'n') wrong();
   else if (k === 'ArrowRight' || k === 'PageDown' || k === 'Enter') { e.preventDefault(); forward(); }
-  else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); if (G.screen === 'event' && G.started && G.buzz == null) { G.el = 0; G.ended = false; G.run = true; render(); } else if (G.screen === 'rules') { G = {screen: 'welcome'}; render(); } }
+  else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); if (G.screen === 'event' && G.started && G.buzz == null) { const dbl = performance.now() - (G.lastLeft || 0) < 600; G.lastLeft = dbl ? 0 : performance.now(); if (dbl && G.si > 0) G.si--; G.el = 0; G.ended = false; G.run = true; render(); } else if (G.screen === 'rules') { G = {screen: 'welcome'}; render(); } }
   else if (k === ' ') { e.preventDefault(); if (G.buzz != null) { G.buzz = null; $('buzz').style.display = 'none'; if (!G.ended) G.run = true; render(); } else if (G.screen === 'event' && G.started && !G.ended) { G.run = !G.run; status(); } }
   else if (K === 'w') { G = {screen: 'final'}; PRESETS.fanfare.play(); render(); }
   else if (K === 'f') { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); }
@@ -506,7 +506,7 @@ async function drawEdit() {
       <td><button class="ghost" onclick="ac();teamSound(${i})">▶ Test sound</button></td>
       <td>Score: <input type="number" style="width:80px" value="${ST.scores[i]}" onchange="ST.scores[${i}]=Number(this.value)||0;saveST()"></td></tr>`).join('')}</table>
     <div style="margin-top:8px"><button onclick="if(confirm('Start a new game? All scores go to 0.')){ST={scores:TEAMS.map(()=>0),done:{}};saveST();G={screen:'welcome'};drawEdit()}">New game (reset scores)</button></div>
-    <h3>Keys during the game</h3><div class="keys muted"><span>→ start stories / skip to next story / show answer / next event</span><span>1–5 buzzers</span><span>Y right</span><span>N wrong (−1, team is out for this event)</span><span>Space pause / cancel a buzz</span><span>← replay the current story</span><span>W final scores</span><span>F full screen</span><span>fn + ← front page</span><span>E edit mode</span></div>
+    <h3>Keys during the game</h3><div class="keys muted"><span>→ start stories / skip to next story / show answer / next event</span><span>1–5 buzzers</span><span>Y right</span><span>N wrong (−1, team is out for this event)</span><span>Space pause / cancel a buzz</span><span>← replay the current story</span><span>← ← (twice quickly) previous story</span><span>W final scores</span><span>F full screen</span><span>fn + ← front page</span><span>E edit mode</span></div>
     <h3>Story length</h3>Seconds per story: <input type="number" style="width:70px" value="${Number(CFG.dur) || 10}" onchange="CFG.dur=Number(this.value)||10;saveCfg()">
     <h3>The events</h3><div class="muted" style="margin-bottom:6px">Story 1 = hardest, story 5 = easiest. Click "Go to" to jump to an event. To add your own picture: click "Upload picture" and pick a photo (it replaces the emoji).</div><table>`;
   for (let e = 0; e < NE; e++) {
