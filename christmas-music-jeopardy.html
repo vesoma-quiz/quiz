@@ -120,11 +120,17 @@ body.hidecursor{cursor:none}
 .podium{display:flex;flex-direction:column;gap:1cqw;margin-top:2.6cqw;width:60cqw}
 .podium div{display:flex;justify-content:space-between;align-items:center;border-radius:1.2cqw;padding:1cqw 2.4cqw;font-family:'Lilita One';font-size:2.8cqw}
 #edit tr.cat td{background:#1a3a30}
+
+/* ---- Christmas decorations ---- */
+#xhat{position:absolute;left:-1.6cqw;top:-1.6cqw;width:11cqw;height:9cqw;z-index:25;pointer-events:none;transform:rotate(-28deg);filter:drop-shadow(0 .4cqw .3cqw rgba(0,0,0,.35))}
+.cane{position:absolute;pointer-events:none;z-index:3;filter:drop-shadow(0 .3cqw .2cqw rgba(0,0,0,.3))}
+.hdr{left:10.5cqw}
 </style>
 </head>
 <body>
 <div id="wrap"><div id="stage">
   <div class="board" id="board"></div>
+  <div id="xhat"></div>
   <div id="buzz"><div class="first">FIRST TO BUZZ</div><div class="who" id="bwho"></div><div class="cd" id="bcd"></div><div class="next" id="bnext"></div></div>
   <div id="status"></div>
 </div></div>
@@ -423,7 +429,43 @@ const SCR = {
       <div class="podium">${order.map((i, n) => `<div style="background:${TEAMS[i].color};color:${txtColor(TEAMS[i].color)};${n ? 'opacity:.85;font-size:2.2cqw' : ''}"><span>${n + 1}. ${esc(TEAMS[i].name)}</span><span>${ST.scores[i]}</span></div>`).join('')}</div></div>`;
   }
 };
-function render() { seed = 11 + (G.c || 0) * 7 + (G.r || 0); $('board').innerHTML = SCR[G.screen](); status(); const w = $('wager'); if (w) setTimeout(() => w.focus(), 50); }
+/* ---------- Christmas decorations ---------- */
+const CANE_COL = ['#E63B3B', '#3FB54A', '#B18CFF', '#F5C518', '#2F6FD6'];
+function cane(col, x, y, h, rot, flip) {
+  const id = 'cs' + Math.random().toString(36).slice(2, 7);
+  return `<svg class="cane" viewBox="0 0 60 130" style="left:${x}cqw;top:${y}cqw;height:${h}cqw;transform:rotate(${rot}deg)${flip ? ' scaleX(-1)' : ''}">
+    <path d="M18 124 V42 A16 16 0 0 1 50 42 V54" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>
+    <path d="M18 124 V42 A16 16 0 0 1 50 42 V54" fill="none" stroke="${col}" stroke-width="13" stroke-dasharray="9 9" stroke-linecap="butt"/>
+    <path d="M14 124 V42 A20 20 0 0 1 22 26" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+const HAT = `<svg viewBox="0 0 220 180" style="width:100%;height:100%;transform:scaleX(-1)">
+  <path d="M30 128 C60 60 110 20 160 22 C196 24 214 60 206 104 C200 80 184 62 164 70 C150 76 150 104 156 128 Z" fill="#E63B3B"/>
+  <path d="M164 70 C184 62 200 80 206 104 C202 92 190 84 178 88 Z" fill="#B82E2E"/>
+  <circle cx="204" cy="118" r="17" fill="#FFFFFF"/><circle cx="198" cy="112" r="6" fill="#EEF3EF"/>
+  <rect x="16" y="118" width="156" height="36" rx="18" fill="#FFFFFF"/>
+  <circle cx="40" cy="130" r="5" fill="#EEF3EF"/><circle cx="78" cy="140" r="5" fill="#EEF3EF"/><circle cx="118" cy="128" r="5" fill="#EEF3EF"/><circle cx="150" cy="140" r="5" fill="#EEF3EF"/></svg>`;
+function xmasCanes() {
+  // 20 candy canes per slide, spread over the empty areas of each screen: [x, y, width, height, count, cane height]
+  const Z = {
+    board: [[6, 0.3, 22, 3.6, 10, 3.4], [72, 0.3, 22, 3.6, 10, 3.4]],
+    welcome: [[4, 48.6, 40, 4, 8, 3.6], [61, 48.6, 30, 4, 5, 3.6], [60.5, 27, 4, 16, 3, 4.2], [91.5, 14, 4.5, 30, 4, 4.2]],
+    final: [[1.5, 12, 16, 38, 10, 5.2], [82.5, 12, 15, 38, 10, 5.2]],
+    def: [[1.2, 9, 7.5, 38, 7, 4.8], [89.2, 9, 7.5, 38, 7, 4.8], [14, 45.5, 26, 6, 3, 4.8], [60, 45.5, 26, 6, 3, 4.8]]
+  };
+  let h = '', n = 0;
+  (Z[G.screen] || Z.def).forEach(([x, y, w, ht, cnt, size]) => {
+    const cols = Math.max(1, Math.round(Math.sqrt(cnt * w / ht))), rows = Math.ceil(cnt / cols);
+    for (let k = 0; k < cnt; k++) {
+      const cx = k % cols, cy = Math.floor(k / cols);
+      const px = x + (cols > 1 ? cx * (w - size * .5) / (cols - 1) : (w - size * .5) / 2), py = y + (rows > 1 ? cy * (ht - size) / (rows - 1) : (ht - size) / 2);
+      const rot = ((n * 37) % 50) - 25;
+      h += cane(CANE_COL[n % 5], px, py, size, rot, n % 2); n++;
+    }
+  });
+  return h;
+}
+function xmas() { $('xhat').innerHTML = HAT; $('board').insertAdjacentHTML('beforeend', xmasCanes()); }
+function render() { seed = 11 + (G.c || 0) * 7 + (G.r || 0); $('board').innerHTML = SCR[G.screen](); xmas(); status(); const w = $('wager'); if (w) setTimeout(() => w.focus(), 50); }
 function status() {
   const where = {board: `Board · ${left()} of ${NC * NR} squares left`, clue: G.c != null ? `${cc(G.c).name} ${VAL(G.r)} · ${G.dd ? 'Daily Double, buzzers OFF' : 'buzzers ON'} · Y right · N wrong · → show answer · ← back` : '', answer: '→ back to the board', welcome: 'Front page · → to the board', final: 'Final scores', dd: 'Daily Double · pick the team, type the bet, press Enter · ← back'}[G.screen];
   $('status').textContent = (QUIZ ? QUIZ_NAME + ' · ' : '') + where + (SP.connected() ? '' : ' · Spotify not connected (E)') + (SP.err ? ' · ⚠ ' + SP.err : '') + ' · H hides this';
